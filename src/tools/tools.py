@@ -16,7 +16,14 @@ tavily_client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 
 @tool("search")
 def web_search(query: str) -> str:
-    """Search the web and return titles, URLs, and short result snippets."""
+    """Search with topic keywords, optionally using search operators, and return result snippets."""
+    search_terms = re.sub(r"\bsite:\S+", "", query, flags=re.IGNORECASE).strip()
+    if not search_terms:
+        return (
+            "The query contains only site: filters. Retry with relevant topic keywords, "
+            "optionally alongside a site: filter."
+        )
+
     out = []
 
     results = tavily_client.search(query=query, max_results=5)
